@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+  <title>Kashmaster</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <canvas id="particleCanvas"></canvas>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-top">
+        <div class="level-badge" id="levelBadge">🥉 Новичок</div>
+        <button class="daily-btn" id="dailyBtn" onclick="claimDailyReward()">🎁</button>
+      </div>
+      <div class="coin-display">
+        <div class="coin-wrapper">
+          <span class="coin-icon">💰</span>
+        </div>
+        <span class="coin-count" id="coinCount">0</span>
+      </div>
+      <div class="profit-info">
+        <span class="profit-icon">📈</span>
+        <span class="profit-label">Прибыль/час:</span>
+        <span class="profit-value" id="profitPerHour">0</span>
+      </div>
+      <!-- Level Progress -->
+      <div class="level-progress-section">
+        <div class="level-progress-bar">
+          <div class="level-progress-fill" id="levelProgressFill" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Energy Bar -->
+    <div class="energy-section">
+      <div class="energy-header">
+        <span class="energy-icon">⚡</span>
+        <span class="energy-text" id="energyText">1000 / 1000</span>
+      </div>
+      <div class="energy-bar">
+        <div class="energy-fill" id="energyFill" style="width: 100%"></div>
+      </div>
+    </div>
+
+    <!-- Tap Area -->
+    <div class="tap-area" id="tapArea">
+      <div class="hamster-container" id="hamsterContainer">
+        <div class="hamster-ring"></div>
+        <div class="hamster-ring ring-2"></div>
+        <div class="hamster-circle">
+          <span class="hamster-emoji">🐹</span>
+        </div>
+        <div class="tap-power" id="tapPowerDisplay">+1</div>
+      </div>
+      <div id="floatingNumbers"></div>
+    </div>
+
+    <!-- Bottom Tabs -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="tap">
+        <span class="nav-icon">👆</span>
+        <span class="nav-label">Тап</span>
+      </button>
+      <button class="nav-btn" data-tab="mine">
+        <span class="nav-icon">⛏️</span>
+        <span class="nav-label">Майнинг</span>
+      </button>
+      <button class="nav-btn" data-tab="upgrades">
+        <span class="nav-icon">⬆️</span>
+        <span class="nav-label">Улучшения</span>
+      </button>
+      <button class="nav-btn" data-tab="stats">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Стата</span>
+      </button>
+    </nav>
+
+    <!-- Tab Content: Mine -->
+    <div class="tab-content" id="mineTab" style="display:none">
+      <h2 class="section-title">⛏️ Майнинг</h2>
+      <div class="mine-grid">
+        <div class="mine-card active-mine">
+          <div class="mine-icon">🐹</div>
+          <div class="mine-info">
+            <div class="mine-name">Хомяк-майнер</div>
+            <div class="mine-profit" id="mineProfit">0/сек</div>
+          </div>
+          <div class="mine-status">🟢 Активен</div>
+        </div>
+        <div class="mine-card">
+          <div class="mine-icon">🧲</div>
+          <div class="mine-info">
+            <div class="mine-name">Магнит</div>
+            <div class="mine-profit" id="magnetProfit">0/сек</div>
+          </div>
+          <div class="mine-status" id="magnetStatus">🔒 Купить</div>
+        </div>
+        <div class="mine-card">
+          <div class="mine-icon">🏭</div>
+          <div class="mine-info">
+            <div class="mine-name">Фабрика</div>
+            <div class="mine-profit">Скоро</div>
+          </div>
+          <div class="mine-status locked">🔒 Скоро</div>
+        </div>
+        <div class="mine-card">
+          <div class="mine-icon">🚀</div>
+          <div class="mine-info">
+            <div class="mine-name">Ракета</div>
+            <div class="mine-profit">Скоро</div>
+          </div>
+          <div class="mine-status locked">🔒 Скоро</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Content: Upgrades -->
+    <div class="tab-content" id="upgradesTab" style="display:none">
+      <h2 class="section-title">🛒 Магазин улучшений</h2>
+      <div class="upgrades-list" id="upgradesList"></div>
+    </div>
+
+    <!-- Tab Content: Stats -->
+    <div class="tab-content" id="statsTab" style="display:none">
+      <h2 class="section-title">📊 Статистика</h2>
+      <div class="stats-card">
+        <div class="stat-row">
+          <span class="stat-label">💰 Монеты</span>
+          <span class="stat-value" id="statCoins">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">📈 Всего заработано</span>
+          <span class="stat-value" id="statTotal">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">🎖 Уровень</span>
+          <span class="stat-value" id="statLevel">1</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">👆 Сила тапа</span>
+          <span class="stat-value" id="statTapPower">1</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">🔋 Макс. энергия</span>
+          <span class="stat-value" id="statMaxEnergy">1,000</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">⚡ Регенерация</span>
+          <span class="stat-value" id="statRegen">1/сек</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">🤖 Авто-майнинг</span>
+          <span class="stat-value" id="statAutoMine">0/сек</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">🍀 Шанс крита</span>
+          <span class="stat-value" id="statLucky">0%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">🔥 Серия наград</span>
+          <span class="stat-value" id="statStreak">0 дн.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
